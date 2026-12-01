@@ -790,8 +790,11 @@ div.code-copy-outer-scaffold:hover > .code-copy-button > .bi::before {
 .ael-hstat .statlbl { font-family: var(--mono); font-size: 10px; letter-spacing: calc(var(--ael-track) * .08em); text-transform: var(--ael-caps); color: #fff; margin-top: 9px; }
 
 /* The nonprofit band: one text size. The first paragraph is set apart by weight only. */
-.npband { --np-pad: 72px; --np-col: 256px; background: var(--bg); text-align: left; }
+.npband { --np-pad: 72px; background: var(--bg); text-align: left; }
 .npintro { background: var(--band-tint); padding: 52px var(--np-pad); }
+/* The Applied Epi logo sits beside the first paragraph. */
+.nplockup { display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 28px; align-items: center; max-width: 894px; }
+.nplockup img { display: block; width: 116px; height: auto; }
 #quarto-document-content .npintro p { font-size: 15.5px; line-height: 25px; color: var(--fg); max-width: 894px; margin: 0; }
 #quarto-document-content .npintro p + p, #quarto-document-content .nptext p:first-child { margin-top: 12px; }
 #quarto-document-content .nplead { font-weight: 600; }
@@ -799,15 +802,14 @@ div.code-copy-outer-scaffold:hover > .code-copy-button > .bi::before {
 .npintro a { color: var(--brand); text-decoration: none; }
 .npintro a:hover { text-decoration: underline; }
 .npreach b { color: var(--fg); font-weight: 600; }
-/* The service rows share their columns through a subgrid, so the columns line up down the list. */
-.svcs { display: grid; grid-template-columns: var(--np-col) minmax(0, 1fr) max-content; column-gap: 36px; max-width: 894px; margin: 48px var(--np-pad) 44px; }
-.svc { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; border-top: 1px solid var(--line); padding: 22px 0; }
-.svc:first-child { border-top: none; padding-top: 0; }
-.svc:last-child { padding-bottom: 0; }
-.svch { font-family: var(--serif); font-weight: 600; font-size: 15.5px; line-height: 25px; color: var(--fg); margin: 0; }
-#quarto-document-content .svcp { font-size: 15.5px; line-height: 25px; color: var(--fg); font-weight: 400; margin: 0; }
-/* The padding lines the tops of the link's capitals up with the two text columns. */
-.svclink { font-family: var(--mono); font-size: 13px; line-height: 20px; padding-top: 1.4px; font-weight: 600; color: var(--brand); text-decoration: none; justify-self: start; white-space: nowrap; }
+/* Four service columns. Each card spans three rows of the parent grid (heading, text, link)
+   through a subgrid, so the cards in one row share each row's height. A heading that wraps
+   to two lines moves the text of every card in its row, never only its own. */
+.svcs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 36px; margin: 48px var(--np-pad) 44px; }
+.svc { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; border-top: 2px solid var(--brand); padding: 14px 0 0; }
+.svch { font-family: var(--serif); font-weight: 600; font-size: 15.5px; line-height: 25px; color: var(--fg); margin: 0 0 8px; }
+#quarto-document-content .svcp { font-size: 15.5px; line-height: 25px; color: var(--fg); font-weight: 400; margin: 0 0 14px; }
+.svclink { font-family: var(--mono); font-size: 13px; line-height: 20px; font-weight: 600; color: var(--brand); text-decoration: none; align-self: start; justify-self: start; }
 .svclink:hover { text-decoration: underline; }
 
 /* generic content sections on the landing page */
@@ -871,7 +873,7 @@ div.code-copy-outer-scaffold:hover > .code-copy-button > .bi::before {
   .npband { --np-pad: 40px; }
 }
 @media (max-width: 1100px) {
-  .npband { --np-col: 200px; }
+  .svcs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
 }
 /* Between 768px and 991px Quarto keeps a left gutter on the column. Both bands reach the edge. */
 @media (min-width: 768px) and (max-width: 991.98px) {
@@ -891,8 +893,9 @@ div.code-copy-outer-scaffold:hover > .code-copy-button > .bi::before {
   .ael-hstat + .ael-hstat { border-top: none; }
   .npband { --np-pad: 20px; }
   .npintro { padding: 32px var(--np-pad); }
+  .nplockup { grid-template-columns: 1fr; row-gap: 16px; }
+  .nplockup img { width: 96px; }
   .svcs { grid-template-columns: 1fr; gap: 24px; margin: 32px var(--np-pad) 28px; }
   .svc { display: block; padding: 14px 0 0; }
-  .svc:last-child { padding-bottom: 0; }
   .svclink { display: inline-block; }
 }

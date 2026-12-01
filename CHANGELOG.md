@@ -8,6 +8,13 @@ of it, and that is expected of a changelog. Read it as a record, never as curren
 
 ---
 
+## 2026-12-01: landing page option 03 with four service columns and the Applied Epi logo
+
+- PR #462 and PR #465 are merged into `main`. Applied Epi chose option 03 with the logo (option B in the PR #462 discussion).
+- The nonprofit band shows the 2026 Applied Epi logo beside its first paragraph, as the PR #462 band did. In dark mode the logo sits on the same white ground as the app bar and footer logos. On a phone it sits above the paragraph.
+- The four service cards are four columns with a 2px `brand` top rule, in place of the option 03 rows. Each card spans three rows of the parent grid through a subgrid, so the cards in one row share each row's height. Between 768px and 1100px they show as two columns, and on a phone as one list.
+- The logo's `alt` text is the `np_brand` string. Check 15 still reads `np_brand` from the brand link in the first paragraph.
+
 ## 2026-12-01: the importing chapter no longer names the latest file's position
 
 - The "import the most recent file" example said the latest file is the 6th that `dir()` returns. That holds in the render image, whose locale is `en_US.UTF-8`. In a C locale `dir()` sorts `example_case_linelist20201006.csv` before the dated names, and the latest file is the 7th. The code picks the right file in both, because it indexes the same vector. The prose now names the file, not its position, and says that the order can differ between computers. All eight languages.
