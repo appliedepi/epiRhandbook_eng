@@ -8,6 +8,10 @@ of it, and that is expected of a changelog. Read it as a record, never as curren
 
 ---
 
+## 2026-12-01: the importing chapter no longer names the latest file's position
+
+- The "import the most recent file" example said the latest file is the 6th that `dir()` returns. That holds in the render image, whose locale is `en_US.UTF-8`. In a C locale `dir()` sorts `example_case_linelist20201006.csv` before the dated names, and the latest file is the 7th. The code picks the right file in both, because it indexes the same vector. The prose now names the file, not its position, and says that the order can differ between computers. All eight languages.
+
 ## 2026-12-01: the directories and importing chapters write their example linelists with `save_data()`
 
 - The "import the most recent file" example in `importing.qmd` and the file-listing examples in `directories.qmd` read `data/example/linelists/`. Both chapters now write the seven files into a temporary folder, `linelists_dir`, with `appliedepidata::save_data()`, and read that folder. The setup code sits in the first chunk of each section, so the chunk count does not change (#467).

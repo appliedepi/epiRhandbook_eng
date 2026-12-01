@@ -601,14 +601,14 @@ linelist_dates_clean
 ```
 
 
-The **base** R function `which.max()` can then be used to return the index position (e.g. 1st, 2nd, 3rd, ...) of the maximum date value. The latest file is correctly identified as the 6th file - "example_case_linelist_2020-10-08.xlsx".  
+The **base** R function `which.max()` can then be used to return the index position (e.g. 1st, 2nd, 3rd, ...) of the maximum date value. The latest file is correctly identified as "example_case_linelist_2020-10-08.xlsx". Its position depends on the order in which `dir()` returns the names, which can differ between computers.  
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
 index_latest_file
 ```
 
-If we condense all these commands, the complete code could look like below. Note that the `.` in the last line is a placeholder for the piped object at that point in the pipe sequence. At that point the value is simply the number 6. This is placed in double brackets to extract the 6th element of the vector of file names produced by `dir()`.    
+If we condense all these commands, the complete code could look like below. Note that the `.` in the last line is a placeholder for the piped object at that point in the pipe sequence. At that point the value is the index of the latest file. This is placed in double brackets to extract that element of the vector of file names produced by `dir()`.    
 
 ```{r}
 # load packages

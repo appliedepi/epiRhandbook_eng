@@ -548,14 +548,14 @@ linelist_dates_clean <- lubridate::ymd(linelist_dates_raw)
 linelist_dates_clean
 ```
 
-Sau đó, hàm **base** R `which.max()` có thể được sử dụng để trả về vị trí chỉ mục (ví dụ: 1, 2, 3,...) của giá trị ngày lớn nhất. Tệp mới nhất được xác định chính xác là tệp thứ 6 - "example_case_linelist_2020-10-08.xlsx".
+Sau đó, hàm **base** R `which.max()` có thể được sử dụng để trả về vị trí chỉ mục (ví dụ: 1, 2, 3,...) của giá trị ngày lớn nhất. Tệp mới nhất được xác định chính xác là "example_case_linelist_2020-10-08.xlsx". Vị trí của tệp này phụ thuộc vào thứ tự mà `dir()` trả về các tên tệp, và thứ tự này có thể khác nhau giữa các máy tính.
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
 index_latest_file
 ```
 
-Nếu chúng ta tổng hợp tất cả các lệnh này, code hoàn chỉnh có thể trông giống như bên dưới. Lưu ý rằng dấu `.` ở dòng cuối cùng thay thế cho đối tượng được truyền vào hàm trước đó. Tại thời điểm đó, giá trị chỉ đơn giản là số 6. Giá trị này được đặt trong dấu ngoặc kép để trích xuất phần tử thứ 6 của vectơ tên tệp được tạo bởi `dir()`.
+Nếu chúng ta tổng hợp tất cả các lệnh này, code hoàn chỉnh có thể trông giống như bên dưới. Lưu ý rằng dấu `.` ở dòng cuối cùng thay thế cho đối tượng được truyền vào hàm trước đó. Tại thời điểm đó, giá trị là chỉ mục của tệp mới nhất. Giá trị này được đặt trong dấu ngoặc vuông kép để trích xuất phần tử đó của vectơ tên tệp được tạo bởi `dir()`.
 
 ```{r}
 # load packages

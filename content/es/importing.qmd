@@ -603,14 +603,14 @@ linelist_dates_clean <- lubridate::ymd(linelist_dates_raw)
 linelist_dates_clean
 ```
 
-La función de R **base** `which.max()` puede utilizarse para devolver la posición del índice (por ejemplo, 1ª, 2ª, 3ª, ...) del valor máximo de la fecha. El último archivo se identifica correctamente como el sexto archivo - "example_case_linelist_2020-10-08.xlsx".
+La función de R **base** `which.max()` puede utilizarse para devolver la posición del índice (por ejemplo, 1ª, 2ª, 3ª, ...) del valor máximo de la fecha. El último archivo se identifica correctamente como "example_case_linelist_2020-10-08.xlsx". Su posición depende del orden en que `dir()` devuelve los nombres, que puede variar entre ordenadores.
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
 index_latest_file
 ```
 
-Si condensamos todos estos comandos, el código completo podría ser como el siguiente. Observa que el `.` en la última línea es un marcador de posición para el objeto canalizado en ese punto de la secuencia de pipes. En ese punto el valor es simplemente el número 6. Esto se coloca entre corchetes dobles para extraer el sexto elemento del vector de nombres de archivo producido por `dir()`.
+Si condensamos todos estos comandos, el código completo podría ser como el siguiente. Observa que el `.` en la última línea es un marcador de posición para el objeto canalizado en ese punto de la secuencia de pipes. En ese punto el valor es el índice del último archivo. Esto se coloca entre corchetes dobles para extraer ese elemento del vector de nombres de archivo producido por `dir()`.
 
 ```{r}
 # load packages
