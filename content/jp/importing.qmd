@@ -569,10 +569,20 @@ df_from_clipboard <- read.table(
 
 各ステップについて説明し、最後にそれらを組み合わせて示します。
 
-まず、**base** R から `dir()` を使用して、対象のフォルダ内の各ファイルのファイル名だけを抽出します。`dir()` の詳細については、[ディレクトリの操作](directories.qmd) の章を参照してください。 この例では、対象のフォルダは、R プロジェクトにある "data" 内、そしてその中の "example" フォルダ内の "linelists" フォルダです。
+まず、**base** R から `dir()` を使用して、対象のフォルダ内の各ファイルのファイル名だけを抽出します。`dir()` の詳細については、[ディレクトリの操作](directories.qmd) の章を参照してください。 ご自身の R プロジェクトでは、対象のフォルダは `here("data", "example", "linelists")` のようになるでしょう。この例では、まず **appliedepidata** の `save_data()` を使って、本ハンドブックの 7 つのサンプルラインリストを一時フォルダ `linelists_dir` に書き出します。
 
-```{r}
-linelist_filenames <- dir(here("data", "example", "linelists")) # フォルダからファイル名を取得
+```{r, message=F}
+# 本ハンドブックの 7 つのサンプルラインリストを一時的な "linelists" フォルダに書き出す
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
+linelist_filenames <- dir(linelists_dir) # フォルダからファイル名を取得
 linelist_filenames                                              # 表示
 ```
 
@@ -591,7 +601,7 @@ linelist_dates_clean
 ```
 
 
-次に、**base** R 関数 `which.max()` を使用し、最大日付値のインデックス位置（1 番目、2 番目、3 番目など）を取得することができます。以下の例では、最新のファイルは、6 番目のファイル "case_linelist_2020-10-08.xlsx" として正しく識別されています。
+次に、**base** R 関数 `which.max()` を使用し、最大日付値のインデックス位置（1 番目、2 番目、3 番目など）を取得することができます。以下の例では、最新のファイルは、6 番目のファイル "example_case_linelist_2020-10-08.xlsx" として正しく識別されています。
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
@@ -611,26 +621,26 @@ pacman::p_load(
   fs)                # ディレクトリの相互作用
 
 # 最新ファイルのファイル名を抽出します
-latest_file <- dir(here("data", "example", "linelists")) %>%  # "linelists" サブフォルダからのファイル名          
+latest_file <- dir(linelists_dir) %>%                # "linelists" フォルダのファイル名          
   str_extract("[0-9].*[0-9]") %>%                  # 日付（数字）を抽出
   ymd() %>%                                        # 数値を日付に変換（年-月-日形式を想定）
   which.max() %>%                                  # 最大日付のインデックスを取得（最新のファイル）
-  dir(here("data", "example", "linelists"))[[.]]              # 最新のラインリストのファイル名を取得
+  dir(linelists_dir)[[.]]                          # 最新のラインリストのファイル名を取得
 
 latest_file  # 最新のファイルの名前を表示する
 ```
 
-これで、上で抽出した名前を`here()` で使用して、相対ファイルパスを完成させることができます。
+これで、上で抽出した名前を使用して、ファイルパスを完成させることができます。
 
 ```{r, eval=F}
-here("data", "example", "linelists", latest_file) 
+fs::path(linelists_dir, latest_file)
 ```
 
 そして、最新のファイルをインポートできます。
 
 ```{r, eval=F}
 # インポート
-import(here("data", "example", "linelists", latest_file)) # インポート 
+import(fs::path(linelists_dir, latest_file)) # インポート
 ```
 
  
@@ -641,12 +651,12 @@ import(here("data", "example", "linelists", latest_file)) # インポート
 
 ファイルの名前に日付が含まれていない場合（またはそれらの日付を信頼できない場合）は、ファイルのメタデータから最終変更日を抽出してみてください。**fs** パッケージの関数を使用し、最終変更時刻とファイルパスを含む各ファイルのメタデータ情報を調べることができます。
 
-以下のように、 **fs** の `dir_info()` に対象のフォルダを指定します。この場合、対象のフォルダは、フォルダ "data"、サブフォルダ "example"、およびそのサブフォルダ "linelists"の R プロジェクトにあります。結果は、ファイルごとに 1 行、 `modification_time`、`path` などの列を持つデータフレームとして返されます。[ディレクトリの操作](directories.qmd) の章では、視覚的な例を確認できます。
+以下のように、 **fs** の `dir_info()` に対象のフォルダを指定します。この場合、対象のフォルダは `linelists_dir` です。結果は、ファイルごとに 1 行、 `modification_time`、`path` などの列を持つデータフレームとして返されます。[ディレクトリの操作](directories.qmd) の章では、視覚的な例を確認できます。
 
 このファイルのデータフレームを `modification_time` 列で並べ替えてから、**base** Rの `head()` を使用し、最上位・最新の行（ファイル）のみを保持できます。次に、`path` 列に **dplyr** 関数 `pull()` を使用し、この最新ファイルのファイルパスを抽出します。最後に、抽出したファイルパスを `import()` 内で指定し、ファイルをインポートします。インポートされたファイルは `latest_file` として保存されます。
 
 ```{r, eval=F}
-latest_file <- dir_info(here("data", "example", "linelists")) %>%  # ディレクトリ内の全ファイルのファイル情報を収集
+latest_file <- dir_info(linelists_dir) %>%  # ディレクトリ内の全ファイルのファイル情報を収集
   arrange(desc(modification_time)) %>%      # 変更時間で並べ替え
   head(1) %>%                               # 一番上の（最新の）ファイルのみを保持する
   pull(path) %>%                            # ファイルパスのみを抽出

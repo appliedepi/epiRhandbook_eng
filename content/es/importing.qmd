@@ -572,10 +572,20 @@ Este enfoque se basa en tres premisas:
 
 Te explicaremos paso a paso y te mostraremos todos los pasos combinados al final.
 
-En primer lugar, utiliza `dir()` de R **base** para extraer sólo los nombres de los archivos de la carpeta de interés. Consulta la página sobre [interacciones con directorios](directories.qmd) para obtener más detalles sobre `dir()`. En este ejemplo, la carpeta de interés es la carpeta "linelists" dentro de la carpeta "example" dentro de "data" dentro del proyecto R.
+En primer lugar, utiliza `dir()` de R **base** para extraer sólo los nombres de los archivos de la carpeta de interés. Consulta la página sobre [interacciones con directorios](directories.qmd) para obtener más detalles sobre `dir()`. En tu propio proyecto R, la carpeta de interés podría ser `here("data", "example", "linelists")`. En este ejemplo, el código escribe primero las siete listas de casos de ejemplo del manual en una carpeta temporal, `linelists_dir`, con `save_data()` de **appliedepidata**.
 
-```{r}
-linelist_filenames <- dir(here("data", "example", "linelists")) # obtiene los nombres de ficheros de la carpeta
+```{r, message=F}
+# escribe las siete listas de casos de ejemplo del manual en una carpeta temporal "linelists"
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
+linelist_filenames <- dir(linelists_dir) # obtiene los nombres de ficheros de la carpeta
 linelist_filenames                                              # los muestra
 ```
 
@@ -593,7 +603,7 @@ linelist_dates_clean <- lubridate::ymd(linelist_dates_raw)
 linelist_dates_clean
 ```
 
-La función de R **base** `which.max()` puede utilizarse para devolver la posición del índice (por ejemplo, 1ª, 2ª, 3ª, ...) del valor máximo de la fecha. El último archivo se identifica correctamente como el sexto archivo - "case_linelist_2020-10-08.xlsx".
+La función de R **base** `which.max()` puede utilizarse para devolver la posición del índice (por ejemplo, 1ª, 2ª, 3ª, ...) del valor máximo de la fecha. El último archivo se identifica correctamente como el sexto archivo - "example_case_linelist_2020-10-08.xlsx".
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
@@ -613,26 +623,26 @@ pacman::p_load(
   fs)                # interacciones de directorio
 
 # extraer el nombre del último archivo
-latest_file <- dir(here("data", "example", "linelists")) %>%  # nombres de archivos de la subcarpeta "linelists"    
+latest_file <- dir(linelists_dir) %>%                # nombres de archivo de la carpeta "linelists"          
   str_extract("[0-9].*[0-9]") %>%                  # extraer fechas (números)
   ymd() %>%                                        # convertir los números en fechas (asumiendo el formato año-mes-día)
   which.max() %>%                                 # obtener el índice de la fecha máxima (último archivo)
-  dir(here("data", "example", "linelists"))[[.]]              #  devuelve el nombre del archivo del último linelist
+  dir(linelists_dir)[[.]]                          #  devuelve el nombre del archivo del último linelist
 
 latest_file  # mostrar el nombre del último archivo
 ```
 
-Ahora puedes utilizar este nombre para terminar la ruta relativa del archivo, con `here()`:
+Ahora puedes utilizar este nombre para terminar la ruta del archivo:
 
 ```{r, eval=F}
-here("data", "example", "linelists", latest_file) 
+fs::path(linelists_dir, latest_file)
 ```
 
 Y ahora puedes importar el último archivo: 
 
 ```{r, eval=F}
 # import
-import(here("data", "example", "linelists", latest_file)) # importar 
+import(fs::path(linelists_dir, latest_file)) # importar
 ```
 
  
@@ -643,12 +653,12 @@ import(here("data", "example", "linelists", latest_file)) # importar
 
 Si tus archivos no tienen fechas en sus nombres (o no te fías de esas fechas), puedes intentar extraer la última fecha de modificación de los metadatos del archivo. Utiliza las funciones del paquete **fs** para examinar la información de los metadatos de cada archivo, que incluye la fecha y hora de la última modificación y la ruta del archivo.
 
-A continuación, proporcionamos la carpeta de interés a `dir_info()` de **fs**. En este caso, la carpeta de interés está en el proyecto R en la carpeta "data", la subcarpeta "example", y su subcarpeta "linelists". El resultado es un dataframe con una línea por cada archivo y columnas para `modification_time`, `path`, etc. Puedes ver un ejemplo visual de esto en la página sobre [interacciones con directorios](directories.qmd).
+A continuación, proporcionamos la carpeta de interés a `dir_info()` de **fs**. En este caso, la carpeta de interés es `linelists_dir`. El resultado es un dataframe con una línea por cada archivo y columnas para `modification_time`, `path`, etc. Puedes ver un ejemplo visual de esto en la página sobre [interacciones con directorios](directories.qmd).
 
 Podemos ordenar este dataframe de archivos por la columna `modification_time`, y luego mantener sólo la fila superior (último archivo) con la función `head()` de R **base**. A continuación, podemos extraer la ruta de este último archivo sólo con la función **dplyr** `pull()` en la columna `path`. Finalmente podemos pasar esta ruta de archivo a import(). El archivo importado se guarda como `latest_file`.
 
 ```{r, eval=F}
-latest_file <- dir_info(here("data", "example", "linelists")) %>%  # recoger información de todos los archivos en el directorio
+latest_file <- dir_info(linelists_dir) %>%  # recoger información de todos los archivos en el directorio
   arrange(desc(modification_time)) %>%      # ordenar por tiempo de modificación
   head(1) %>%                               # mantener sólo el archivo superior (más reciente)
   pull(path) %>%                            # extraer sólo la ruta del archivo

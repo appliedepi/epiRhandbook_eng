@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Report every R chunk that executes and names the repository's `data/` folder.
 
-The handbook loads its data with `appliedepidata::get_data()`. Two chapters are different. The
-directories chapter and the importing chapter teach file paths, so a reader runs them against
-the repository's own `data/` folder. Those two may read `data/`. Nothing may write into it.
+The handbook loads its data with `appliedepidata::get_data()`. One chapter is different. The
+directories chapter teaches file paths, so a reader runs it against the repository's own
+`data/` folder. That chapter may read `data/`. Nothing may write into it.
 
 The file set is `content/<lang>/<stem>.qmd` for every language in `languages.yml` and every
 stem in `content/en/_quarto.yaml`.
@@ -15,8 +15,7 @@ the `#` comment from each line of such a chunk, then matches three lexical forms
 - a string that starts `data/`
 - a string that starts `../data/`
 
-A match prints `DATA-READ file:line`. In the directories chapter and the importing chapter it
-prints nothing, unless the same line also calls a function that writes. Then it prints
+A match prints `DATA-READ file:line`. In the directories chapter it prints nothing, unless the same line also calls a function that writes. Then it prints
 `DATA-WRITE file:line`.
 
 The check is lexical. It reads the source line, and it does not follow a path through a
@@ -34,10 +33,12 @@ from langs import read_languages, read_stems
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# The two chapters that teach file paths. Their subject is the repository's own `data/` folder,
-# so their chunks name it on purpose and a reader needs that folder to run them. Every other
-# chapter loads its data with `appliedepidata::get_data()`, so a `data/` path there is a defect.
-PATH_CHAPTERS = ('directories', 'importing')
+# The chapter that teaches file paths. Its subject is the repository's own `data/` folder, so
+# its chunks name it on purpose and a reader needs that folder to run them. Every other chapter
+# loads its data with `appliedepidata::get_data()`, so a `data/` path there is a defect. The
+# importing chapter left this list on 2026-12-01: it writes its example files with
+# `appliedepidata::save_data()` into a temporary folder (appliedepi/epirhandbook#467).
+PATH_CHAPTERS = ('directories',)
 
 FENCE = re.compile(r'^( *)(`{3,}|~{3,})(.*)$')
 R_CHUNK = re.compile(r'^\{r[ ,}]')

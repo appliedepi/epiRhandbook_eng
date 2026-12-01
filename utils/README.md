@@ -30,8 +30,8 @@ must stay in the repository.
 
 Three things, and nothing else:
 
-1. `checks/check-data-reads.py`. It permits only the `directories` and `importing` chapters to
-   name `data/` in an executing chunk. Every other chapter MUST load data through
+1. `checks/check-data-reads.py`. It permits only the `directories` chapter to name `data/` in
+   an executing chunk. Every other chapter MUST load data through
    `appliedepidata::get_data()`.
 2. The download buttons on `content/en/data_used.qmd`, which link files by raw GitHub URL.
 3. The Shiny app bundle under `data/malaria_app/`. It carries its own `.here` anchor, so

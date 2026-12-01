@@ -41,22 +41,32 @@ withr::with_dir(here(), fs::dir_tree(path = "data", recurse = TRUE))
 
 ## Bir dizindeki dosyaları listeleyin
 
-Bir dizindeki yalnızca dosya adlarını listelemek için R **tabanı**ndan `dir()` kullanabilirsiniz. Örneğin, bu komut, bir R projesindeki "example" klasörünün "linelists" alt klasöründeki dosyaların adlarını listeler. Göreli dosya yolu, 'here()' kullanılarak sağlanır (bunun hakkında daha fazla bilgiyi [İçe aktarma ve dışa aktarma] sayfasında okuyabilirsiniz).
+Bir dizindeki yalnızca dosya adlarını listelemek için R **tabanı**ndan `dir()` kullanabilirsiniz. Örneğin, aşağıdaki kod el kitabının yedi örnek vaka listesini **appliedepidata** paketinin `save_data()` fonksiyonuyla geçici bir "linelists" klasörüne yazar ve ardından dosya adlarını listeler. Kendi R projenizde göreli bir dosya yolunu `here()` ile, örneğin `here("data", "example", "linelists")` şeklinde verirsiniz. `here()` hakkında daha fazla bilgiyi [İçe aktarma ve dışa aktarma] sayfasında okuyabilirsiniz.
 
-```{r}
+```{r, message=F}
+# el kitabının yedi örnek vaka listesini geçici bir "linelists" klasörüne yaz
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
 # dosya adları
-dir(here("data", "example", "linelists"))
+dir(linelists_dir)
 ```
 
 Dizin dosyalarının tam dosya yollarını listelemek için **fs**'den `dir_ls()` kullanabilirsiniz. R **tabanı**ndaki bir alternatif "list.files()"dir.
 
 ```{r, eval=F}
 # dosya yolları
-dir_ls(here("data", "example", "linelists"))
+dir_ls(linelists_dir)
 ```
 
 ```{r, echo=F}
-withr::with_dir(here(), dir_ls("data/example/linelists"))
+withr::with_dir(dirname(linelists_dir), dir_ls("linelists"))
 ```
 
 Bir dizindeki her dosyayla ilgili tüm meta veri bilgilerini almak için (ör. yol, değişiklik tarihi vb.), **fs**'den `dir_info()` kullanabilirsiniz.
@@ -65,13 +75,13 @@ Bu, örneğin dosyanın en son sürümünü içe aktarmak istediğinizde, dosyan
 
 ```{r, eval=F}
 # dosya bilgisi
-dir_info(here("data", "example", "linelists"))
+dir_info(linelists_dir)
 ```
 
 İşte döndürülen veri çerçevesi. Tüm sütunları görmek için sağa kaydırın.
 
 ```{r, echo=F}
-DT::datatable(withr::with_dir(here(), dir_info("data/example/linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
+DT::datatable(withr::with_dir(dirname(linelists_dir), dir_info("linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
 ```
 
 ## Dosya bilgisi

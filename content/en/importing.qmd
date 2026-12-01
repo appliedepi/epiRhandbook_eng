@@ -569,11 +569,21 @@ This approach depends on three premises:
 
 We will explain each step, and then show you them combined at the end.  
 
-First, use `dir()` from **base** R to extract just the file names for each file in the folder of interest. See the page on [Directory interactions](directories.qmd) for more details about `dir()`. In this example, the folder of interest is the folder "linelists" within the folder "example" within "data" within the R project. 
+First, use `dir()` from **base** R to extract just the file names for each file in the folder of interest. See the page on [Directory interactions](directories.qmd) for more details about `dir()`. In your own R project, the folder of interest might be `here("data", "example", "linelists")`. In this example, the code first writes the handbook's seven example linelists into a temporary folder, `linelists_dir`, with `save_data()` from **appliedepidata**. 
 
-```{r}
-linelist_filenames <- dir(here("data", "example", "linelists")) # get file names from folder
-linelist_filenames                                              # print
+```{r, message=F}
+# write the handbook's seven example linelists into a temporary "linelists" folder
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
+linelist_filenames <- dir(linelists_dir) # get file names from folder
+linelist_filenames                       # print
 ```
 
 Once you have this vector of names, you can extract the dates from them by applying `str_extract()` from **stringr** using this regular expression. It extracts any numbers in the file name (including any other characters in the middle such as dashes or slashes). You can read more about **stringr** in the [Strings and characters](characters_strings.qmd) page.  
@@ -591,7 +601,7 @@ linelist_dates_clean
 ```
 
 
-The **base** R function `which.max()` can then be used to return the index position (e.g. 1st, 2nd, 3rd, ...) of the maximum date value. The latest file is correctly identified as the 6th file - "case_linelist_2020-10-08.xlsx".  
+The **base** R function `which.max()` can then be used to return the index position (e.g. 1st, 2nd, 3rd, ...) of the maximum date value. The latest file is correctly identified as the 6th file - "example_case_linelist_2020-10-08.xlsx".  
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
@@ -611,26 +621,26 @@ pacman::p_load(
   fs)                # directory interactions
 
 # extract the file name of latest file
-latest_file <- dir(here("data", "example", "linelists")) %>%  # file names from "linelists" sub-folder          
+latest_file <- dir(linelists_dir) %>%                # file names from "linelists" folder          
   str_extract("[0-9].*[0-9]") %>%                  # pull out dates (numbers)
   ymd() %>%                                        # convert numbers to dates (assuming year-month-day format)
   which.max() %>%                                  # get index of max date (latest file)
-  dir(here("data", "example", "linelists"))[[.]]              # return the filename of latest linelist
+  dir(linelists_dir)[[.]]                          # return the filename of latest linelist
 
 latest_file  # print name of latest file
 ```
 
-You can now use this name to finish the relative file path, with `here()`:  
+You can now use this name to finish the file path:  
 
 ```{r, eval=F}
-here("data", "example", "linelists", latest_file) 
+fs::path(linelists_dir, latest_file)
 ```
 
 And you can now import the latest file:  
 
 ```{r, eval=F}
 # import
-import(here("data", "example", "linelists", latest_file)) # import 
+import(fs::path(linelists_dir, latest_file)) # import 
 ```
 
  
@@ -641,12 +651,12 @@ import(here("data", "example", "linelists", latest_file)) # import
 
 If your files do not have dates in their names (or you do not trust those dates), you can try to extract the last modification date from the file metadata. Use functions from the package **fs** to examine the metadata information for each file, which includes the last modification time and the file path.  
 
-Below, we provide the folder of interest to **fs**'s `dir_info()`. In this case, the folder of interest is in the R project in the folder "data", the sub-folder "example", and its sub-folder "linelists".  The result is a data frame with one line per file and columns for `modification_time`, `path`, etc. You can see a visual example of this in the page on [Directory interactions](directories.qmd).    
+Below, we provide the folder of interest to **fs**'s `dir_info()`. In this case, the folder of interest is `linelists_dir`.  The result is a data frame with one line per file and columns for `modification_time`, `path`, etc. You can see a visual example of this in the page on [Directory interactions](directories.qmd).    
 
 We can sort this data frame of files by the column `modification_time`, and then keep only the top/latest row (file) with **base** R's `head()`. Then we can extract the file path of this latest file only with the **dplyr** function `pull()` on the column `path`. Finally we can pass this file path to `import()`. The imported file is saved as `latest_file`.  
 
 ```{r, eval=F}
-latest_file <- dir_info(here("data", "example", "linelists")) %>%  # collect file info on all files in directory
+latest_file <- dir_info(linelists_dir) %>%  # collect file info on all files in directory
   arrange(desc(modification_time)) %>%      # sort by modification time
   head(1) %>%                               # keep only the top (latest) file
   pull(path) %>%                            # extract only the file path

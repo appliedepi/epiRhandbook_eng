@@ -41,22 +41,32 @@ withr::with_dir(here(), fs::dir_tree(path = "data", recurse = TRUE))
 
 ## Lister les fichiers d'un répertoire  
 
-Pour lister uniquement les noms de fichiers d'un répertoire, vous pouvez utiliser `dir()` à partir de **base** R. Par exemple, cette commande liste les noms des fichiers contenus dans le sous-dossier "linelists" du dossier "example" d'un projet R. Le chemin de fichier relatif est fourni en utilisant `here()`. (dont vous trouverez plus d'informations sur la page [Importer et exporter des données](importing.qmd) ).  
+Pour lister uniquement les noms de fichiers d'un répertoire, vous pouvez utiliser `dir()` à partir de **base** R. Par exemple, le code ci-dessous écrit les sept listes de cas d'exemple du manuel dans un dossier temporaire "linelists" avec `save_data()` de **appliedepidata**, puis liste les noms de leurs fichiers. Dans votre propre projet R, vous fourniriez un chemin relatif avec `here()`, par exemple `here("data", "example", "linelists")`. Vous trouverez plus d'informations sur `here()` sur la page [Importer et exporter des données](importing.qmd).  
 
-```{r}
+```{r, message=F}
+# écrire les sept listes de cas d'exemple du manuel dans un dossier temporaire "linelists"
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
 # noms de fichiers
-dir(here("data", "example", "linelists"))
+dir(linelists_dir)
 ```
 
 Pour lister les chemins complets des fichiers du répertoire, vous pouvez utiliser `dir_ls()` de **fs**. Une alternative R **base** est `list.files()`.  
 
 ```{r, eval=F}
 # chemins d'accès aux fichiers
-dir_ls(here("data", "example", "linelists"))
+dir_ls(linelists_dir)
 ```
 
 ```{r, echo=F}
-withr::with_dir(here(), dir_ls("data/example/linelists"))
+withr::with_dir(dirname(linelists_dir), dir_ls("linelists"))
 ```
 
 Pour obtenir toutes les informations sur les métadonnées de chaque fichier d'un répertoire (par exemple le chemin, la date de modification, etc.), vous pouvez utiliser `dir_info()` de **fs**.  
@@ -65,13 +75,13 @@ Cela peut être particulièrement utile si vous voulez extraire la date de derni
 
 ```{r, eval=F}
 # informations sur le fichier
-dir_info(here("data", "example", "linelists"))
+dir_info(linelists_dir)
 ```
 
 Voici le cadre de données renvoyé. Faites défiler vers la droite pour voir toutes les colonnes.  
 
 ```{r, echo=F}
-DT::datatable(withr::with_dir(here(), dir_info("data/example/linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
+DT::datatable(withr::with_dir(dirname(linelists_dir), dir_info("linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
 ```
 
 ## Informations sur les fichiers  

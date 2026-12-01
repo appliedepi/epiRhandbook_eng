@@ -522,10 +522,20 @@ Cette approche repose sur trois prémisses:
 
 Nous vous expliquerons chaque étape, puis nous vous les montrerons combinées à la fin.
 
-Tout d'abord, utilisez `dir()` de **base** R pour extraire uniquement les noms de fichiers pour chaque fichier dans le dossier qui vous intéresse. Pour plus de détails sur `dir()`, consultez la page sur [Interactions avec les répertoires](directories.qmd). Dans cet exemple, le dossier concerné est le dossier " linelists " situé dans le dossier " example " situé dans " data " au sein du projet R.
+Tout d'abord, utilisez `dir()` de **base** R pour extraire uniquement les noms de fichiers pour chaque fichier dans le dossier qui vous intéresse. Pour plus de détails sur `dir()`, consultez la page sur [Interactions avec les répertoires](directories.qmd). Dans votre propre projet R, le dossier concerné pourrait être `here("data", "example", "linelists")`. Dans cet exemple, le code écrit d'abord les sept listes de cas d'exemple du manuel dans un dossier temporaire, `linelists_dir`, avec `save_data()` de **appliedepidata**.
 
-```{r}
-linelist_filenames <- dir(here("data", "example", "linelists")) # get file names from folder
+```{r, message=F}
+# écrire les sept listes de cas d'exemple du manuel dans un dossier temporaire "linelists"
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
+linelist_filenames <- dir(linelists_dir) # get file names from folder
 linelist_filenames                                              # print
 ```
 
@@ -543,7 +553,7 @@ linelist_dates_clean <- lubridate::ymd(linelist_dates_raw)
 linelist_dates_clean
 ```
 
-La fonction R **base** `which.max()` peut alors être utilisée pour retourner la position de l'index (par exemple, 1ère, 2ème, 3ème, ...) de la valeur maximale de la date. Le dernier fichier est correctement identifié comme étant le 6ème fichier - "case_linelist_2020-10-08.xlsx".
+La fonction R **base** `which.max()` peut alors être utilisée pour retourner la position de l'index (par exemple, 1ère, 2ème, 3ème, ...) de la valeur maximale de la date. Le dernier fichier est correctement identifié comme étant le 6ème fichier - "example_case_linelist_2020-10-08.xlsx".
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
@@ -563,38 +573,38 @@ pacman::p_load(
   fs)                # directory interactions
 
 # extraire le nom de fichier du dernier fichier
-latest_file <- dir(here("data", "example", "linelists")) %>%  # noms du fichier du sous-dossier "linelists"          
+latest_file <- dir(linelists_dir) %>%                # noms des fichiers du dossier "linelists"          
   str_extract("[0-9].*[0-9]") %>%                  # extraire les dates (nombres)
   ymd() %>%                                        # convertir les nombres en dates (assumant le format année-mois-jour)
   which.max() %>%                                  # obtenir l'index de la date maximale (dernier fichier)
-  dir(here("data", "example", "linelists"))[[.]]              # retourne le nom de fichier de la dernière liste de diffusion
+  dir(linelists_dir)[[.]]                          # retourne le nom de fichier de la dernière liste de diffusion
 
 latest_file  # imprimer le nom du dernier fichier
 ```
 
-Vous pouvez maintenant utiliser ce nom pour terminer le chemin de fichier relatif, avec `here()`:
+Vous pouvez maintenant utiliser ce nom pour terminer le chemin de fichier :
 
 ```{r, eval=F}
-here("data", "example", "linelists", latest_file) 
+fs::path(linelists_dir, latest_file)
 ```
 
 Et vous pouvez maintenant importer le dernier fichier:
 
 ```{r, eval=F}
 # import
-import(here("data", "example", "linelists", latest_file)) # import 
+import(fs::path(linelists_dir, latest_file)) # import 
 ```
 
 ### Utiliser l'information du fichier {.unnumbered}
 
 Si vos fichiers n'ont pas de date dans leur nom (ou si vous ne faites pas confiance à ces dates), vous pouvez essayer d'extraire la date de dernière modification à partir des métadonnées du fichier. Utilisez les fonctions du paquet **fs** pour examiner les informations des métadonnées de chaque fichier, qui comprennent l'heure de dernière modification et le chemin d'accès au fichier.
 
-Ci-dessous, nous fournissons le dossier d'intérêt à la fonction `dir_info()` de **fs**. Dans ce cas, le dossier d'intérêt se trouve dans le projet R dans le dossier "data", le sous-dossier "example", et son sous-dossier "linelists". Le résultat est un cadre de données avec une ligne par fichier et des colonnes pour `modification_time`, `path`, etc. Vous pouvez voir un exemple visuel de ceci dans la page sur [Interactions avec les répertoires](directories.qmd).
+Ci-dessous, nous fournissons le dossier d'intérêt à la fonction `dir_info()` de **fs**. Dans ce cas, le dossier d'intérêt est `linelists_dir`. Le résultat est un cadre de données avec une ligne par fichier et des colonnes pour `modification_time`, `path`, etc. Vous pouvez voir un exemple visuel de ceci dans la page sur [Interactions avec les répertoires](directories.qmd).
 
 Nous pouvons trier ce cadre de données de fichiers par la colonne `modification_time`, et ensuite ne garder que la ligne (fichier) la plus haute/la plus récente avec la fonction **base** de R `head()`. Ensuite, nous pouvons extraire le chemin d'accès de ce dernier fichier uniquement avec la fonction **dplyr** `pull()` sur la colonne `path`. Enfin, nous pouvons passer ce chemin de fichier à `import()`. Le fichier importé est enregistré sous le nom de `latest_file`.
 
 ```{r, eval=F}
-latest_file <- dir_info(here("data", "example", "linelists")) %>%  # collecte des informations sur tous les fichiers du répertoire
+latest_file <- dir_info(linelists_dir) %>%  # collecte des informations sur tous les fichiers du répertoire
   arrange(desc(modification_time)) %>%      # trier par temps de modification
   head(1) %>%                               # ne conserver que le fichier le plus récent
   pull(path) %>%                            # extraire uniquement le chemin du fichier

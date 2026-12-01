@@ -61,7 +61,7 @@ was restored.
 | every changed chapter renders without execution, fences balanced | 0 FAIL | check 6, with `--base` or `--render` | read the log under `/tmp/render-gate-<id>/` |
 | no R chunk parses worse than the English chunk | 0 files worse | check 8, with `--base` or `--render` | the sync, or a source defect |
 | every internal link resolves, stays on its page and stays in its language | 0 dead, 0 same-page, 0 cross-language and 0 unterminated links in the 408 declared files | check 5 | `rewrite-links.py`, no agent |
-| no chunk that executes names the `data/` folder, outside the two chapters that teach file paths | 0 lines in the 408 declared files | check 7 | load the data with `appliedepidata::get_data()`, or set `eval=F` |
+| no chunk that executes names the `data/` folder, outside the directories chapter, which teaches file paths | 0 lines in the 408 declared files | check 7 | load the data with `appliedepidata::get_data()`, or set `eval=F` |
 | the eight language folders, project files, chapter files, manifest rows and alias lines agree | `8 languages, 51 stems, 440 aliases, drifted: 0` | check 9 | edit the file the DRIFT line names |
 
 Each agent workflow named in the Remedy column is a `.js` file in `checks/workflows/`. A
@@ -189,8 +189,8 @@ Run `python3 checks/check-data-reads.py`. `check-sync.sh` runs it as check 7. It
 
 - A chunk that executes may not name `data/`. The handbook loads its data with
   `appliedepidata::get_data()`.
-- The directories chapter and the importing chapter are the exception. They teach file paths, so
-  a reader runs them against the repository's own `data/` folder.
+- The directories chapter is the exception. It teaches file paths, so a reader runs it against
+  the repository's own `data/` folder.
 - No chunk writes into `data/`, in any chapter.
 
 A chunk executes when its fence options do not set `eval=F` or `eval=FALSE`. Any chapter may show
@@ -207,11 +207,11 @@ It prints one line for each line it rejects, and exits 1 when it finds one.
 
 ```
 DATA-READ content/fr/standardization.qmd:147
-DATA-WRITE content/es/importing.qmd:412
+DATA-WRITE content/es/directories.qmd:157
 ```
 
-`DATA-READ` names a line outside the two chapters that teach file paths. `DATA-WRITE` names a
-line inside those two that also calls a function that writes. Those functions are `export`,
+`DATA-READ` names a line outside the directories chapter. `DATA-WRITE` names a line inside that
+chapter that also calls a function that writes. Those functions are `export`,
 `write*`, `save`, `saveRDS`, `st_write`, `file.copy`, `file.create`, `dir.create`,
 `dir_create`, `file_create`, `download.file` and `unzip`. Either line makes `check-sync.sh`
 end with `DRIFT`.

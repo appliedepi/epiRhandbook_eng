@@ -564,10 +564,20 @@ Bu yaklaşım üç öncüle bağlıdır:
 
 Her adımı açıklayacağız ve sonunda size bunların birleştirilmiş halini göstereceğiz.
 
-İlk olarak, ilgilenilen klasördeki her dosya için yalnızca dosya adlarını çıkarmak için **base** R'dan `dir()` kullanın. 'dir()' hakkında daha fazla ayrıntı için [Dizin etkileşimleri](directories.qmd) sayfasına bakın. Bu örnekte, ilgilenilen klasör, R projesi içindeki "data" içindeki "example" klasörü içindeki "linelists" klasörüdür.
+İlk olarak, ilgilenilen klasördeki her dosya için yalnızca dosya adlarını çıkarmak için **base** R'dan `dir()` kullanın. 'dir()' hakkında daha fazla ayrıntı için [Dizin etkileşimleri](directories.qmd) sayfasına bakın. Kendi R projenizde ilgilenilen klasör `here("data", "example", "linelists")` olabilir. Bu örnekte kod, önce el kitabının yedi örnek vaka listesini **appliedepidata** paketinin `save_data()` fonksiyonuyla geçici bir klasöre, `linelists_dir`, yazar.
 
-```{r}
-linelist_filenames <- dir(here("data", "example", "linelists")) # klasörden dosya isimlerini al
+```{r, message=F}
+# el kitabının yedi örnek vaka listesini geçici bir "linelists" klasörüne yaz
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
+linelist_filenames <- dir(linelists_dir) # klasörden dosya isimlerini al
 linelist_filenames                                              # yazdır
 ```
 
@@ -585,7 +595,7 @@ linelist_dates_clean <- lubridate::ymd(linelist_dates_raw)
 linelist_dates_clean
 ```
 
-**base** R fonksiyonu `which.max()` daha sonra maksimum tarih değerinin dizin konumunu (ör. 1., 2., 3., ...) döndürmek için kullanılabilir. En son dosya, 6. dosya olarak doğru bir şekilde tanımlandı - "case_linelist_2020-10-08.xlsx".  
+**base** R fonksiyonu `which.max()` daha sonra maksimum tarih değerinin dizin konumunu (ör. 1., 2., 3., ...) döndürmek için kullanılabilir. En son dosya, 6. dosya olarak doğru bir şekilde tanımlandı - "example_case_linelist_2020-10-08.xlsx".  
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
@@ -605,26 +615,26 @@ pacman::p_load(
   fs)                # dizin etkileşimleri
 
 # en son dosyanın dosya adını çıkar
-latest_file <- dir(here("data", "example", "linelists")) %>%  # "linelists" alt klasöründeki dosya adları         
+latest_file <- dir(linelists_dir) %>%                # "linelists" klasöründeki dosya adları          
   str_extract("[0-9].*[0-9]") %>%                  # tarihleri çıkar (sayılar)
   ymd() %>%                                        # sayıları tarihlere dönüştür (yıl-ay-gün biçimini varsayarak)
   which.max() %>%                                  # maksimum tarihin dizinini al (en son dosya)
-  dir(here("data", "example", "linelists"))[[.]]              # en son satır listesinin dosya adını döndür
+  dir(linelists_dir)[[.]]                          # en son satır listesinin dosya adını döndür
 
 latest_file  # en son dosyanın adını yazdır
 ```
 
-Artık bu adı, ilişkili dosya yolunu "here()" ile bitirmek için kullanabilirsiniz:
+Artık bu adı, dosya yolunu tamamlamak için kullanabilirsiniz:
 
 ```{r, eval=F}
-here("data", "example", "linelists", latest_file) 
+fs::path(linelists_dir, latest_file)
 ```
 
 Ve şimdi en son dosyayı içe aktarabilirsiniz:
 
 ```{r, eval=F}
 # import
-import(here("data", "example", "linelists", latest_file)) # içe aktar 
+import(fs::path(linelists_dir, latest_file)) # içe aktar
 ```
 
  
@@ -635,12 +645,12 @@ import(here("data", "example", "linelists", latest_file)) # içe aktar
 
 Dosyalarınızın adlarında tarih yoksa (veya bu tarihlere güvenmiyorsanız), dosya meta verilerinden son değişiklik tarihini çıkarmayı deneyebilirsiniz. Her dosya için son değişiklik zamanını ve dosya yolunu içeren meta veri bilgilerini incelemek için **fs** paketindeki fonksiyonları kullanın.
 
-Aşağıda, **fs**'nin `dir_info()` dosyasının ilgilendiği klasörü sunuyoruz. Bu durumda, ilgilenilen klasör "data" klasöründeki R projesinde, "example" alt klasöründe ve alt klasörü "linelists"tedir. Sonuç, dosya başına bir satır ve "modification_time", "path" vb. için sütunlar içeren bir veri çerçevesidir. Bunun görsel bir örneğini [Dizin etkileşimleri](directories.qmd) sayfasında görebilirsiniz.
+Aşağıda, **fs**'nin `dir_info()` dosyasının ilgilendiği klasörü sunuyoruz. Bu durumda, ilgilenilen klasör `linelists_dir`'dir. Sonuç, dosya başına bir satır ve "modification_time", "path" vb. için sütunlar içeren bir veri çerçevesidir. Bunun görsel bir örneğini [Dizin etkileşimleri](directories.qmd) sayfasında görebilirsiniz.
 
 Dosyaların bu veri çerçevesini 'modification_time' sütununa göre sıralayabiliriz ve ardından **base** R'ın 'head()' ile yalnızca en üstteki/en son satırı (dosyayı) tutabiliriz. Daha sonra bu en son dosyanın dosya yolunu sadece 'path' sütunundaki **dplyr** fonksiyonu 'pull()' ile ayıklayabiliriz. Sonunda bu dosya yolunu `import()`a geçirebiliriz. İçe aktarılan dosya "latest_file" olarak kaydedilir.
 
 ```{r, eval=F}
-latest_file <- dir_info(here("data", "example", "linelists")) %>%  # dizindeki tüm dosyalarda dosya bilgilerini topla
+latest_file <- dir_info(linelists_dir) %>%  # dizindeki tüm dosyalarda dosya bilgilerini topla
   arrange(desc(modification_time)) %>%      # değişiklik zamanına göre sırala
   head(1) %>%                               # sadece en üstteki (en son) dosyayı tut
   pull(path) %>%                            # yalnızca dosya yolunu çıkar

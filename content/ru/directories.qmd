@@ -41,22 +41,32 @@ withr::with_dir(here(), fs::dir_tree(path = "data", recurse = TRUE))
 
 ## Список файлов в директории  
 
-Чтобы указать только имена файлов в директории, вы можете использовать `dir()` из **базового** R. Например, эта команда создает список имен файлов из подпапки "linelists" в папке "example" проекта R. Относительный путь к файлу задается, используя `here()` (о которой вы можете больше прочитать на странице [Импорт и экспорт](importing.qmd)).  
+Чтобы указать только имена файлов в директории, вы можете использовать `dir()` из **базового** R. Например, код ниже записывает семь примеров построчных списков из руководства во временную папку "linelists" с помощью `save_data()` из пакета **appliedepidata**, а затем выводит имена их файлов. В своем проекте R вы бы задали относительный путь с помощью `here()`, например `here("data", "example", "linelists")`. О функции `here()` вы можете больше прочитать на странице [Импорт и экспорт](importing.qmd).  
 
-```{r}
+```{r, message=F}
+# записываем семь примеров построчных списков из руководства во временную папку "linelists"
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
 # file names
-dir(here("data", "example", "linelists"))
+dir(linelists_dir)
 ```
 
 Чтобы указать полные пути к файлам для файлов директории, вы можете использовать `dir_ls()` из **fs**. Альтернативой в **базовом** R является `list.files()`.  
 
 ```{r, eval=F}
 # file paths
-dir_ls(here("data", "example", "linelists"))
+dir_ls(linelists_dir)
 ```
 
 ```{r, echo=F}
-withr::with_dir(here(), dir_ls("data/example/linelists"))
+withr::with_dir(dirname(linelists_dir), dir_ls("linelists"))
 ```
 
 Чтобы получить всю информацию о метаданных для каждого файла в директории, (например, путь, дата изменения и т.п.) вы можете использовать `dir_info()` из **fs**.  
@@ -65,13 +75,13 @@ withr::with_dir(here(), dir_ls("data/example/linelists"))
 
 ```{r, eval=F}
 # file info
-dir_info(here("data", "example", "linelists"))
+dir_info(linelists_dir)
 ```
 
 Вот выдан датафрейм. Пролистайте вправо, чтобы увидеть все столбцы.  
 
 ```{r, echo=F}
-DT::datatable(withr::with_dir(here(), dir_info("data/example/linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
+DT::datatable(withr::with_dir(dirname(linelists_dir), dir_info("linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
 ```
 
 ## Информация о файле  

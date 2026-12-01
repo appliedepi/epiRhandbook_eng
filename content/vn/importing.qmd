@@ -517,10 +517,20 @@ Cách tiếp cận này dựa trên ba cơ sở:
 
 Chúng tôi sẽ giải thích từng bước và sau đó cho bạn thấy cách chúng được kết hợp ở phần cuối.
 
-Đầu tiên, sử dụng `dir()` từ **base** R để chỉ trích xuất tên tệp cho mỗi tệp trong thư mục quan tâm. Xem chương về [Tương tác với thư mục làm việc](directories.qmd) để biết thêm chi tiết về `dir()`. Trong ví dụ này, thư mục quan tâm là thư mục "linelists" trong thư mục "example" chứa trong thư mục "data" của dự án R.
+Đầu tiên, sử dụng `dir()` từ **base** R để chỉ trích xuất tên tệp cho mỗi tệp trong thư mục quan tâm. Xem chương về [Tương tác với thư mục làm việc](directories.qmd) để biết thêm chi tiết về `dir()`. Trong dự án R của riêng bạn, thư mục quan tâm có thể là `here("data", "example", "linelists")`. Trong ví dụ này, đoạn code trước tiên ghi bảy bộ linelist mẫu của sổ tay vào một thư mục tạm, `linelists_dir`, bằng hàm `save_data()` từ package **appliedepidata**.
 
-```{r}
-linelist_filenames <- dir(here("data", "example", "linelists")) # get file names from folder
+```{r, message=F}
+# ghi bảy bộ linelist mẫu của sổ tay vào một thư mục tạm "linelists"
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
+linelist_filenames <- dir(linelists_dir) # get file names from folder
 linelist_filenames                                              # print
 ```
 
@@ -538,7 +548,7 @@ linelist_dates_clean <- lubridate::ymd(linelist_dates_raw)
 linelist_dates_clean
 ```
 
-Sau đó, hàm **base** R `which.max()` có thể được sử dụng để trả về vị trí chỉ mục (ví dụ: 1, 2, 3,...) của giá trị ngày lớn nhất. Tệp mới nhất được xác định chính xác là tệp thứ 6 - "case_linelist_2020-10-08.xlsx".
+Sau đó, hàm **base** R `which.max()` có thể được sử dụng để trả về vị trí chỉ mục (ví dụ: 1, 2, 3,...) của giá trị ngày lớn nhất. Tệp mới nhất được xác định chính xác là tệp thứ 6 - "example_case_linelist_2020-10-08.xlsx".
 
 ```{r}
 index_latest_file <- which.max(linelist_dates_clean)
@@ -558,38 +568,38 @@ pacman::p_load(
   fs)                # directory interactions
 
 # extract the file name of latest file
-latest_file <- dir(here("data", "example", "linelists")) %>%  # file names from "linelists" sub-folder          
+latest_file <- dir(linelists_dir) %>%                # tên tệp trong thư mục "linelists"          
   str_extract("[0-9].*[0-9]") %>%                  # pull out dates (numbers)
   ymd() %>%                                        # convert numbers to dates (assuming year-month-day format)
   which.max() %>%                                  # get index of max date (latest file)
-  dir(here("data", "example", "linelists"))[[.]]              # return the filename of latest linelist
+  dir(linelists_dir)[[.]]                          # return the filename of latest linelist
 
 latest_file  # print name of latest file
 ```
 
-Bây giờ bạn có thể sử dụng tên này để hoàn thiện đường dẫn tệp tương đối, với hàm `here()`:
+Bây giờ bạn có thể sử dụng tên này để hoàn thiện đường dẫn tệp:
 
 ```{r, eval=F}
-here("data", "example", "linelists", latest_file) 
+fs::path(linelists_dir, latest_file)
 ```
 
 Và bây giờ bạn có thể nhập tệp mới nhất:
 
 ```{r, eval=F}
 # import
-import(here("data", "example", "linelists", latest_file)) # import 
+import(fs::path(linelists_dir, latest_file)) # import 
 ```
 
 ### Sử dụng thông tin tệp {.unnumbered}
 
 Nếu tệp của bạn không có ngày trong tên của chúng (hoặc bạn không tin tưởng vào những ngày đó), bạn có thể thử trích xuất ngày sửa đổi cuối cùng từ siêu dữ liệu tệp. Sử dụng các hàm từ package **fs** để kiểm tra thông tin siêu dữ liệu cho từng tệp, bao gồm thời gian sửa đổi cuối cùng và đường dẫn tệp.
 
-Dưới đây, chúng tôi cung cấp thư mục quan tâm tới hàm `dir_info()` của package **fs**. Trong trường hợp này, thư mục quan tâm nằm trong dự án R trong thư mục "data", thư mục con "example" và thư mục con thư mục này "linelists". Kết quả là một data frame với một dòng cho mỗi tệp và các cột cho `modification_time`, `path`, v.v. Bạn có thể xem ví dụ trực quan về điều này trong chương về [Tương tác với thư mục làm việc](directories.qmd).
+Dưới đây, chúng tôi cung cấp thư mục quan tâm tới hàm `dir_info()` của package **fs**. Trong trường hợp này, thư mục quan tâm là `linelists_dir`. Kết quả là một data frame với một dòng cho mỗi tệp và các cột cho `modification_time`, `path`, v.v. Bạn có thể xem ví dụ trực quan về điều này trong chương về [Tương tác với thư mục làm việc](directories.qmd).
 
 Chúng ta có thể sắp xếp data frame này của các tệp theo cột với `modification_time`, và sau đó chỉ giữ lại hàng trên cùng/mới nhất (tệp) với `head()`của **base** R. Sau đó, chúng ta có thể trích xuất đường dẫn tệp của tệp mới nhất này chỉ với hàm `pull()` của **dplyr** trên `path` cột. Cuối cùng, chúng ta có thể chuyển đường dẫn tệp này đến `import()`. Tệp đã nhập được lưu dưới dạng `latest_file`.
 
 ```{r, eval=F}
-latest_file <- dir_info(here("data", "example", "linelists")) %>%  # collect file info on all files in directory
+latest_file <- dir_info(linelists_dir) %>%  # collect file info on all files in directory
   arrange(desc(modification_time)) %>%      # sort by modification time
   head(1) %>%                               # keep only the top (latest) file
   pull(path) %>%                            # extract only the file path

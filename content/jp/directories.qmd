@@ -41,22 +41,32 @@ withr::with_dir(here(), fs::dir_tree(path = "data", recurse = TRUE))
 
 ## ディレクトリ内のファイルを一覧表示する  
 
-ディレクトリ内のファイル名だけをリストアップするには、**base** R の `dir()` を使用します。 例えば、下記のコマンドは R プロジェクトの "example" フォルダの "linelists" サブフォルダ内のファイル名をリストアップしています。相対的なファイルパスは `here()` を使ってえられます (詳しくは [データのインポート・エクスポート](importing.qmd) 章を参照してください)。
+ディレクトリ内のファイル名だけをリストアップするには、**base** R の `dir()` を使用します。 例えば、下記のコードは、**appliedepidata** の `save_data()` を使って本ハンドブックの 7 つのサンプルラインリストを一時的な "linelists" フォルダに書き出し、そのファイル名をリストアップしています。ご自身の R プロジェクトでは、`here("data", "example", "linelists")` のように `here()` で相対的なファイルパスを指定します。`here()` について詳しくは [データのインポート・エクスポート](importing.qmd) 章を参照してください。
 
-```{r}
+```{r, message=F}
+# 本ハンドブックの 7 つのサンプルラインリストを一時的な "linelists" フォルダに書き出す
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
 # ファイル名
-dir(here("data", "example", "linelists"))
+dir(linelists_dir)
 ```
 
 ディレクトリのファイルのフルパスをリストアップするには、**fs** パッケージの `dir_ls()` を使用できます。 **base** R を使う場合は `list.files()` です。
 
 ```{r, eval=F}
 # ファイルパス
-dir_ls(here("data", "example", "linelists"))
+dir_ls(linelists_dir)
 ```
 
 ```{r, echo=F}
-withr::with_dir(here(), dir_ls("data/example/linelists"))
+withr::with_dir(dirname(linelists_dir), dir_ls("linelists"))
 ```
 
 ディレクトリ内の各ファイルに関するすべてのメタデータ情報(パス、更新日など)を得るには、 **fs** パッケージの `dir_info()` を使用します。
@@ -65,13 +75,13 @@ withr::with_dir(here(), dir_ls("data/example/linelists"))
 
 ```{r, eval=F}
 # ファイル情報
-dir_info(here("data", "example", "linelists"))
+dir_info(linelists_dir)
 ```
 
 以下は、関数から返されたデータフレームです。すべての列を見るには右にスクロールしてください。
 
 ```{r, echo=F}
-DT::datatable(withr::with_dir(here(), dir_info("data/example/linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
+DT::datatable(withr::with_dir(dirname(linelists_dir), dir_info("linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
 ```
 
 ## ファイルの情報  

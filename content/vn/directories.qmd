@@ -41,22 +41,32 @@ withr::with_dir(here(), fs::dir_tree(path = "data", recurse = TRUE))
 
 ## Liệt kê các tập tin trong một thư mục 
 
-Để chỉ liệt kê các tên tập tin trong một thư mục, chúng ta có thể sử dụng hàm `dir()` từ **base** Ví dụ, lệnh này liệt kê tên các tập tin của các tập tin trong thư mục con có tên "linelists" trong thư mục "example" của một dự án R. Đường dẫn tập tin tương đối được cung cấp bằng cách sử dụng hàm `here()` (đọc thêm trong chương [Nhập xuất dữ liệu](importing.qmd)).  
+Để chỉ liệt kê các tên tập tin trong một thư mục, chúng ta có thể sử dụng hàm `dir()` từ **base** Ví dụ, đoạn code dưới đây ghi bảy bộ linelist mẫu của sổ tay vào một thư mục tạm có tên "linelists" bằng hàm `save_data()` từ package **appliedepidata**, rồi liệt kê tên các tập tin của chúng. Trong dự án R của riêng bạn, bạn sẽ cung cấp một đường dẫn tương đối bằng hàm `here()`, ví dụ `here("data", "example", "linelists")`. Đọc thêm về hàm `here()` trong chương [Nhập xuất dữ liệu](importing.qmd).  
 
-```{r}
+```{r, message=F}
+# ghi bảy bộ linelist mẫu của sổ tay vào một thư mục tạm "linelists"
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
 # file names
-dir(here("data", "example", "linelists"))
+dir(linelists_dir)
 ```
 
 Để liệt kê đường dẫn đầy đủ của các tập tin trong thư mục, chúng ta có thể sử dụng hàm `dir_ls()` từ package **fs**. Một cách khác là dùng hàm `list.files()` trong **base** R.  
 
 ```{r, eval=F}
 # file paths
-dir_ls(here("data", "example", "linelists"))
+dir_ls(linelists_dir)
 ```
 
 ```{r, echo=F}
-withr::with_dir(here(), dir_ls("data/example/linelists"))
+withr::with_dir(dirname(linelists_dir), dir_ls("linelists"))
 ```
 
 Để lấy tất cả thông tin chi tiết của mỗi tập tin trong một thư mục (ví dụ: đường dẫn, ngày sửa đổi, .v.v.), chúng ta có thể sử dụng hàm `dir_info()` của package **fs**.  
@@ -65,13 +75,13 @@ withr::with_dir(here(), dir_ls("data/example/linelists"))
 
 ```{r, eval=F}
 # file info
-dir_info(here("data", "example", "linelists"))
+dir_info(linelists_dir)
 ```
 
 Sau đây là data frame được trả về. Cuộn qua phải để xem tất cả các cột.  
 
 ```{r, echo=F}
-DT::datatable(withr::with_dir(here(), dir_info("data/example/linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
+DT::datatable(withr::with_dir(dirname(linelists_dir), dir_info("linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
 ```
 
 ## Thông tin tệp  

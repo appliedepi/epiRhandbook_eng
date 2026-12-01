@@ -4,8 +4,8 @@ Every rule below covers a chapter file under `content/<lang>/`. `checks/check-sy
 them all. Run it from the repository root before you finish.
 
 - A chapter MUST load its data with `appliedepidata::get_data()`.
-- The directories chapter and the importing chapter teach file paths. Only those two MAY run
-  `here("data", ...)`, because a reader needs this repository's `data/` folder to follow them.
+- The directories chapter teaches file paths. Only it MAY run `here("data", ...)`, because a
+  reader needs this repository's `data/` folder to follow it.
 - Every other chapter MAY show a `data/` path in an `eval=F` chunk, and MUST NOT run one.
 - A chunk MUST NOT write into `data/`, in any chapter.
 - A grid table's rows MUST hold a `|` at every display column where its separator lines hold a

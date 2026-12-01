@@ -41,22 +41,32 @@ withr::with_dir(here(), fs::dir_tree(path = "data", recurse = TRUE))
 
 ## List files in a directory  
 
-To list just the file names in a directory you can use `dir()` from **base** R. For example, this command lists the file names of the files in the "linelists" subfolder of the "example" folder in an R project. The relative filepath is provided using `here()` (which you can read about more in the [Import and export](importing.qmd) page).  
+To list just the file names in a directory you can use `dir()` from **base** R. For example, the code below writes the handbook's seven example linelists into a temporary "linelists" folder with `save_data()` from **appliedepidata**, and then lists their file names. In your own R project you would provide a relative file path with `here()`, such as `here("data", "example", "linelists")`. You can read more about `here()` in the [Import and export](importing.qmd) page.  
 
-```{r}
+```{r, message=F}
+# write the handbook's seven example linelists into a temporary "linelists" folder
+linelists_dir <- fs::path(tempdir(), "linelists")
+fs::dir_create(linelists_dir)
+for (name in c("example_case_linelist_2020_10_02", "example_case_linelist_2020_10_03",
+               "example_case_linelist_2020_10_04", "example_case_linelist_2020_10_05",
+               "example_case_linelist20201006", "example_20201007linelist",
+               "example_case_linelist_2020_10_08")) {
+  appliedepidata::save_data(name = name, path = linelists_dir)
+}
+
 # file names
-dir(here("data", "example", "linelists"))
+dir(linelists_dir)
 ```
 
 To list the full file paths of the directory's files, you can use you can use `dir_ls()` from **fs**. A **base** R alternative is `list.files()`.  
 
 ```{r, eval=F}
 # file paths
-dir_ls(here("data", "example", "linelists"))
+dir_ls(linelists_dir)
 ```
 
 ```{r, echo=F}
-withr::with_dir(here(), dir_ls("data/example/linelists"))
+withr::with_dir(dirname(linelists_dir), dir_ls("linelists"))
 ```
 
 To get all the metadata information about each file in a directory, (e.g. path, modification date, etc.) you can use `dir_info()` from **fs**.  
@@ -65,13 +75,13 @@ This can be particularly useful if you want to extract the last modification tim
 
 ```{r, eval=F}
 # file info
-dir_info(here("data", "example", "linelists"))
+dir_info(linelists_dir)
 ```
 
 Here is the data frame returned. Scroll to the right to see all the columns.  
 
 ```{r, echo=F}
-DT::datatable(withr::with_dir(here(), dir_info("data/example/linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
+DT::datatable(withr::with_dir(dirname(linelists_dir), dir_info("linelists")), rownames = FALSE, options = list(pageLength = 5, scrollX=T), class = 'white-space: nowrap' )
 ```
 
 ## File information  

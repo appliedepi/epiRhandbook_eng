@@ -8,6 +8,15 @@ of it, and that is expected of a changelog. Read it as a record, never as curren
 
 ---
 
+## 2026-12-01: the directories and importing chapters write their example linelists with `save_data()`
+
+- The "import the most recent file" example in `importing.qmd` and the file-listing examples in `directories.qmd` read `data/example/linelists/`. Both chapters now write the seven files into a temporary folder, `linelists_dir`, with `appliedepidata::save_data()`, and read that folder. The setup code sits in the first chunk of each section, so the chunk count does not change (#467).
+- The files take the package's names, such as `example_case_linelist_2020-10-08.xlsx`. Six are empty placeholders, as before, and only the `-10-08` file holds data. The latest file is still the 6th that `dir()` returns.
+- The prose now says that a reader's own project would use `here("data", "example", "linelists")`. The code of all eight languages comes from `sync-chunks.py`, the translated comments are kept where their English comment did not change, and the changed sentences are translated in each language.
+- `data/example/linelists/` is deleted. `utils/data-map.tsv` marks its seven files as deleted and names their package datasets.
+- The importing chapter now runs no `data/` path, so check 7 and `AGENTS.md` keep the exception for the directories chapter only. That chapter still reads `data/case_linelists/linelist_cleaned.rds` and lists `data/`.
+- This needs appliedepidata 0.0.0.9014, which fixes `save_data()` for these files (appliedepi/appliedepidata#51). The basics and miscellaneous images carry it from 2026-12-01.
+
 ## 2026-10-30: the sync check's timeout is 40 minutes
 
 - The 20-minute timeout on `check-sync` cancelled the check on a pull request that changed most chapter files, because check 6 renders every translated chapter the diff changes. It is now 40 minutes. The job installs nothing, so the install hang it was added for cannot recur.
