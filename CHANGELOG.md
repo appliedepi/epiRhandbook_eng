@@ -31,6 +31,12 @@ of it, and that is expected of a changelog. Read it as a record, never as curren
 ## 2026-11-08: the phone menu starts under the top bar
 
 - Below 992px the open book menu started 60px down and cut the app bar in half, because that offset assumes the app bar is at the top of the page. The sticky offset and height cap now apply only from 992px up, so Quarto's own values position the menu. Its end now also stays on the screen.
+## 2026-11-08: landing page option 03, for approval
+
+- The hero is flat navy and left aligned, with the stats in their own column, in place of the blue-to-green fade.
+- The nonprofit band has a tinted statement block at one text size, with no logo, and service rows on shared columns.
+- The appliedepi.org and contact line moved to the page footer, under the logo, and Cookie Preferences moved under the citation. `np_links` left `landing.yml` for that reason.
+- The search placeholder returns after the window crosses 992px.
 
 ## 2026-11-08: the help box arrows stay with their link text
 
